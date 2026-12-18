@@ -1,0 +1,7 @@
+# 桥接服务的依赖。核心接口只需要 Python 标准库；下面这些用于图像处理和人脸质检。
+# 安装：uv venv .venv --python 3.12 && uv pip install --python .venv/Scripts/python.exe -r bridge/requirements.txt
+pillow>=10
+numpy>=1.26
+opencv-python-headless>=4.9
+onnxruntime>=1.17
+edge-tts>=7

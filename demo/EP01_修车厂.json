@@ -1,0 +1,333 @@
+{
+  "title": "修不好的雨",
+  "format": "竖屏短剧 · 都市情感 · 每集 60 秒",
+  "logline": "一个修了三次都修不好的雨刮器，牵出维修师林夏和二手车销售程野之间没说出口的那笔旧账。",
+  "script": {
+    "hook": "开头 3 秒：程野第三次把车开进车间，雨刮器还在异响。",
+    "beats": [
+      "程野的车又一次开进车间，雨刮器照旧摆动，摆得很不情愿。",
+      "林夏从车底滑板上坐起来，擦了擦手，她已经修过两次，这是第三次。",
+      "程野靠在工作台上开玩笑：你这雨刮器，修了三次了。林夏没有接话。",
+      "休息区里，林夏擦着一张泛黄的维修单，想起三年前那场没谈拢的买卖。",
+      "程野端来一杯热豆浆放在她手边：这次我看着你修。",
+      "林夏抬头的瞬间，眼神松动。两只手同时伸向那张维修单，指尖在纸的两端停住。"
+    ],
+    "cliffhanger": "维修单背面的那行小字，决定了下一集谁先开口。"
+  },
+  "characters": [
+    {
+      "id": "CHAR_001",
+      "name": "林夏",
+      "tag": "外冷内热的年轻维修师",
+      "age_range": "24岁左右",
+      "gender": "女",
+      "key_features": [
+        "左眉尾一颗小痣",
+        "薄唇",
+        "轻微黑眼圈"
+      ],
+      "body": "168cm，偏瘦，肩略窄",
+      "hair": "黑色微卷齐肩短发",
+      "outfits": [
+        {
+          "id": "OUT_A",
+          "name": "工作装",
+          "desc": "深炭灰工装外套内搭米白T恤，深色直筒裤，黑色工装靴"
+        },
+        {
+          "id": "OUT_B",
+          "name": "便装",
+          "desc": "雾蓝针织开衫配白色T恤，浅色牛仔裤"
+        }
+      ],
+      "forbidden": [
+        "眼镜",
+        "胡子",
+        "浓妆"
+      ],
+      "seed": 123456
+    },
+    {
+      "id": "CHAR_002",
+      "name": "程野",
+      "tag": "玩世不恭却细心的二手车销售",
+      "age_range": "28岁左右",
+      "gender": "男",
+      "key_features": [
+        "右侧眉骨一道浅疤",
+        "笑起来只有单侧酒窝"
+      ],
+      "body": "183cm，瘦高",
+      "hair": "深棕色短碎发，略蓬松",
+      "outfits": [
+        {
+          "id": "OUT_A",
+          "name": "休闲西装",
+          "desc": "藏青色休闲西装外套内搭黑色圆领T恤，卡其色休闲裤，深棕色休闲皮鞋"
+        }
+      ],
+      "forbidden": [
+        "眼镜",
+        "胡子",
+        "帽子"
+      ],
+      "seed": 223346
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SCN_001",
+      "name": "修车厂休息区",
+      "location": "老城区修车厂二楼的休息区，铁皮墙面，一张旧沙发，窗外能看到楼下的举升机",
+      "time_weather": "阴天午后",
+      "light": "窗边散射光，主光源来自画面左侧的窗，色温偏冷",
+      "seed": 501087
+    },
+    {
+      "id": "SCN_002",
+      "name": "修车厂车间",
+      "location": "修车厂车间，水泥地面，一面挂满工具的墙，头顶一盏暖黄工矿灯",
+      "time_weather": "傍晚，室外下着大雨，雨只在车间大门之外，室内干燥",
+      "light": "暖黄工矿顶光，色温偏暖，水泥地面干燥，只有敞开的大门入口处被飘进的雨水打湿",
+      "seed": 989784,
+      "edit": {
+        "from_seed": 989784,
+        "seed": 989785,
+        "prompt": "去掉车间室内所有的雨丝和雨滴：灯的下方、屋顶、墙面、门框上方都是干燥的室内，没有任何正在落下的雨。雨只保留在敞开的大门以外。水泥地面是干燥的，只有大门口靠外的一条被雨水打湿。除此之外，构图、陈设、光线和色调都保持不变。",
+        "note": "纯文字生成的底图（seed 989784）在灯下画了雨丝，所有以它为参考的车间镜头都跟着在室内下雨。用 edit 去掉了室内雨丝；地面的积水没去掉，保留。"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "ep": "EP01",
+      "shot_id": "S01",
+      "scene_id": "SCN_002",
+      "shot_size": "全景",
+      "angle": "俯拍",
+      "camera_move": "固定机位",
+      "characters": [
+        {
+          "id": "CHAR_002",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "程野把一辆旧轿车开进车间后熄火，车头的雨刮器还在缓慢摆动",
+      "motion": "程野捏着立起来的雨刮器轻轻晃了晃，抬眼看向镜头，车间外的雨一直下着",
+      "emotion": "随意",
+      "light": "暖黄工矿顶光，挡风玻璃上有雨滴",
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 3
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S02",
+      "scene_id": "SCN_002",
+      "shot_size": "中景",
+      "angle": "45° 侧",
+      "camera_move": "缓慢推近",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "林夏从车底的滑板上坐起身，用抹布擦了擦手，抬眼看向画面右侧",
+      "emotion": "疲惫而警惕",
+      "light": "暖黄工矿顶光，半边脸在阴影里",
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 3,
+      "position": "林夏背对挂满工具的墙面，车间大门在画面之外，背景里不出现门，也没有雨",
+      "motion": "林夏用抹布慢慢擦着手，抬眼望向画面右侧的画外"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S03A",
+      "scene_id": "SCN_002",
+      "shot_size": "近景",
+      "angle": "正面",
+      "camera_move": "固定机位",
+      "characters": [
+        {
+          "id": "CHAR_002",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "程野站在车间里，看着画面左下方的画外，开口说话",
+      "emotion": "半是调侃半是认真",
+      "light": "暖黄工矿顶光，一侧脸颊受光",
+      "line_type": "DIALOGUE",
+      "line_text": "你这雨刮器，修了三次了。",
+      "speaker": "CHAR_002",
+      "duration_sec": 4,
+      "lipsync": true,
+      "position": "程野在画面正中，胸上取景，背景是敞开的车间大门，门外在下雨，室内干燥",
+      "motion": "程野微微偏了一下头，肩膀轻轻一耸，身体几乎没有位移"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S03",
+      "scene_id": "SCN_002",
+      "shot_size": "特写",
+      "angle": "正面",
+      "camera_move": "缓慢推近",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "林夏的目光望向画面右侧的画外，下颌绷紧，嘴唇紧闭",
+      "emotion": "不服气",
+      "light": "暖黄工矿顶光，一侧脸颊受光",
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 4,
+      "motion": "林夏的目光钉在画外，下颌微微绷紧，眼皮几乎不眨"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S04",
+      "scene_id": "SCN_001",
+      "shot_size": "近景",
+      "angle": "45° 侧",
+      "camera_move": "缓慢推近",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "林夏抬手把湿发别到耳后，目光避开镜头",
+      "emotion": "隐忍",
+      "light": "窗边散射光，一侧脸颊受光",
+      "line_type": "VOICEOVER",
+      "line_text": "有些话，说出来就变了味。",
+      "speaker": "CHAR_001",
+      "duration_sec": 4
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S05",
+      "scene_id": "SCN_001",
+      "shot_size": "特写",
+      "angle": "俯拍",
+      "camera_move": "固定机位",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "林夏的指尖按在一张泛黄的维修单上，维修单平铺在旧木桌上，指甲边缘有洗不掉的机油痕",
+      "position": "维修单占画面大半，一只手从画面上方伸入，其余画面只有桌面",
+      "emotion": "安静",
+      "light": "窗边散射光",
+      "no_face": true,
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 3,
+      "motion": "指尖在维修单上缓缓划过一行字，纸面纹丝不动"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S06",
+      "scene_id": "SCN_001",
+      "shot_size": "中近景",
+      "angle": "平视",
+      "camera_move": "跟随",
+      "characters": [
+        {
+          "id": "CHAR_002",
+          "outfit": "OUT_A"
+        },
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "程野走到旧沙发旁，把一杯冒着热气的豆浆放在林夏手边，看着她开口说话",
+      "emotion": "认真",
+      "light": "窗边散射光，主光源在画面左侧",
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 4,
+      "position": "程野在画面左侧站立，林夏在画面右侧坐着",
+      "motion": "程野弯下腰，把一杯冒着热气的豆浆轻轻放到林夏手边"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S07A",
+      "scene_id": "SCN_001",
+      "shot_size": "近景",
+      "angle": "正面",
+      "camera_move": "固定机位",
+      "characters": [
+        {
+          "id": "CHAR_002",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "程野坐在旧沙发的扶手上，看着画面右侧的林夏，开口说话",
+      "emotion": "认真",
+      "light": "窗边散射光，主光源在画面左侧",
+      "line_type": "DIALOGUE",
+      "line_text": "这次我看着你修。",
+      "speaker": "CHAR_002",
+      "duration_sec": 3,
+      "lipsync": true,
+      "position": "程野在画面正中，胸上取景，背景是铁皮墙面和旧沙发的一角",
+      "motion": "程野身体微微前倾，眼神稳定地看着画面右侧"
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S07",
+      "scene_id": "SCN_001",
+      "shot_size": "近景",
+      "angle": "正面",
+      "camera_move": "固定机位",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "林夏抬起头看向画面左侧，眼神从戒备慢慢松动",
+      "emotion": "松动",
+      "light": "窗边散射光",
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 3
+    },
+    {
+      "ep": "EP01",
+      "shot_id": "S08",
+      "scene_id": "SCN_001",
+      "shot_size": "特写",
+      "angle": "俯拍",
+      "camera_move": "缓慢拉远",
+      "characters": [
+        {
+          "id": "CHAR_001",
+          "outfit": "OUT_A"
+        },
+        {
+          "id": "CHAR_002",
+          "outfit": "OUT_A"
+        }
+      ],
+      "action": "两只手同时伸向那张泛黄的维修单，指尖在纸的两端停住",
+      "position": "纸占画面大半，两只手从画面上方并排伸入，一左一右，画面其余部分只有桌面",
+      "motion": "两只手的食指同时按向维修单的上边缘并停住，手指轻微收紧",
+      "keyframe_prompt": "【参考】图1是修车厂休息区的空景。\n【画面】竖屏短剧画面：大特写，一张泛黄的维修单平铺在旧木桌上，纸占画面大半。两只手从画面上方并排伸入，左边是林夏的手，右边是程野的手，两人的指尖同时停在纸的上边缘，气氛僵持。\n【人物】左边的手：年轻女性的手，深炭灰工装外套的袖口，指甲边缘有洗不掉的机油痕。右边的手：年轻男性的手，藏青色休闲西装的袖口。\n【镜头】俯拍大特写，画面里只有桌面、这张纸和这两只手，不出现任何人的头部、脸和身体；画面下方和左右两侧只有桌面，没有别的手。\n【环境】修车厂休息区，阴天午后，窗边散射光。\n【风格】写实风格短剧剧照，电影感，自然皮肤质感，细节清晰。\n【约束】画面中一共只有两只手，都在画面上方，一左一右；纸面上是模糊的旧手写表格，没有清晰可读的文字；画面干净，不出现水印、字幕、logo。",
+      "emotion": "僵持",
+      "light": "窗边散射光",
+      "no_face": true,
+      "line_type": "NONE",
+      "line_text": "",
+      "duration_sec": 4
+    }
+  ]
+}

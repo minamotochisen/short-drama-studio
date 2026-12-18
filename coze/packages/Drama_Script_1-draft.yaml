@@ -1,0 +1,384 @@
+schema_version: 1.0.0
+name: Drama_Script_1
+id: 4059822818674301658
+description: "短剧素材工厂 第一步：题材 → 剧本与文案 → 角色卡与场景卡 → 分镜表"
+mode: workflow
+icon: plugin_icon/workflow.png
+nodes:
+    - id: "100001"
+      type: start
+      title: 开始
+      icon: https://lf3-static.bytednsdoc.com/obj/eden-cn/dvsmryvd_avi_dvsm/ljhwZthlaukjlkulzlp/icon/icon-Start-v2.jpg
+      description: "工作流的起始节点，用于设定启动工作流需要的信息"
+      position:
+        x: -2400
+        y: 0
+      parameters:
+        node_outputs:
+            topic:
+                type: string
+                required: true
+                value: null
+            num_shots:
+                type: integer
+                required: false
+                value: null
+    - id: "200001"
+      type: llm
+      title: 剧本与文案
+      icon: https://lf3-static.bytednsdoc.com/obj/eden-cn/dvsmryvd_avi_dvsm/ljhwZthlaukjlkulzlp/icon/icon-LLM-v2.jpg
+      description: "调用大语言模型,使用变量和提示词生成回复"
+      version: "3"
+      position:
+        x: -1800
+        y: 0
+      parameters:
+        fcParamVar:
+            knowledgeFCParam: {}
+        llmParam:
+            - name: apiMode
+              input:
+                type: integer
+                value: "0"
+            - name: maxTokens
+              input:
+                type: integer
+                value: "4096"
+            - name: spCurrentTime
+              input:
+                type: boolean
+                value: false
+            - name: spAntiLeak
+              input:
+                type: boolean
+                value: false
+            - name: responseFormat
+              input:
+                type: integer
+                value: "2"
+            - name: modelName
+              input:
+                type: string
+                value: Kimi-K2-250905
+            - name: modelType
+              input:
+                type: integer
+                value: "1763350148"
+            - name: generationDiversity
+              input:
+                type: string
+                value: balance
+            - name: parameters
+              input:
+                type: object
+                value: null
+            - name: prompt
+              input:
+                type: string
+                value: "【题材】{{topic}}\n【本集镜头数参考】{{num_shots}}"
+            - name: enableChatHistory
+              input:
+                type: boolean
+                value: false
+            - name: chatHistoryRound
+              input:
+                type: integer
+                value: "3"
+            - name: systemPrompt
+              input:
+                type: string
+                value: "你是竖屏短剧的编剧，兼短视频运营。根据给定的题材，写一集 60 秒左右的竖屏短剧剧本，并附上可直接发布的宣传文案。\n\n## 创作要求\n\n- **黄金 3 秒**：开头必须有一个看得见的画面钩子（一个反常的动作或一句扎心的话），不要用旁白铺垫\n- **节奏**：每 3–5 秒推进一个信息点，全片 4–7 个节拍，至少 1 次反转\n- **结尾**：留悬念，让观众想看下一集\n- **人物与场景**：角色不超过 2 个，场景不超过 2 个（这是为了控制 AI 生成成本，不要增加）\n- **台词**：口语化、短句，单镜台词不超过 20 个字\n- **禁止**：需要复杂肢体互动、打斗、群演、动物、车辆追逐的情节——这些是 AI 视频目前最容易崩的地方\n- **人物关系要一句话能讲清**，矛盾要具体到一件东西上（一张单据、一把钥匙、一杯豆浆）\n\n## 宣传文案要求\n\n- 标题 3 个，每个不超过 20 字，带情绪冲突或数字\n- 社群话术 150 字以内，口语化，结尾有明确的行动引导（报名、评论、私信）\n- 朋友圈文案 60 字以内，像真人随手发的\n\n## 输出格式\n\n只输出一个 JSON 对象，不要输出代码块标记，不要输出任何解释。\n\n{\n  \"title\": \"剧名，4–6 个字\",\n  \"logline\": \"一句话故事\",\n  \"hook\": \"开头 3 秒的画面钩子，一句话\",\n  \"beats\": [\"节拍 1\", \"节拍 2\", \"节拍 3\", \"节拍 4\"],\n  \"cliffhanger\": \"结尾悬念，一句话\",\n  \"promo\": {\n    \"titles\": [\"标题 1\", \"标题 2\", \"标题 3\"],\n    \"community_post\": \"社群话术\",\n    \"moments_post\": \"朋友圈文案\"\n  }\n}"
+            - name: stableSystemPrompt
+              input:
+                type: string
+                value: ""
+            - name: canContinue
+              input:
+                type: boolean
+                value: false
+            - name: loopPromptVersion
+              input:
+                type: string
+                value: ""
+            - name: loopPromptName
+              input:
+                type: string
+                value: ""
+            - name: loopPromptId
+              input:
+                type: string
+                value: ""
+        node_inputs:
+            - name: topic
+              input:
+                type: string
+                value:
+                    path: topic
+                    ref_node: "100001"
+            - name: num_shots
+              input:
+                type: integer
+                value:
+                    path: num_shots
+                    ref_node: "100001"
+        node_outputs:
+            output:
+                type: string
+                value: null
+        settingOnError:
+            processType: 1
+            retryTimes: 0
+            switch: false
+            timeoutMs: 180000
+    - id: "300001"
+      type: llm
+      title: 角色卡与场景卡
+      icon: https://lf3-static.bytednsdoc.com/obj/eden-cn/dvsmryvd_avi_dvsm/ljhwZthlaukjlkulzlp/icon/icon-LLM-v2.jpg
+      description: "调用大语言模型,使用变量和提示词生成回复"
+      version: "3"
+      position:
+        x: -600
+        y: 0
+      parameters:
+        fcParamVar:
+            knowledgeFCParam: {}
+        llmParam:
+            - name: apiMode
+              input:
+                type: integer
+                value: "0"
+            - name: maxTokens
+              input:
+                type: integer
+                value: "4096"
+            - name: spCurrentTime
+              input:
+                type: boolean
+                value: false
+            - name: spAntiLeak
+              input:
+                type: boolean
+                value: false
+            - name: responseFormat
+              input:
+                type: integer
+                value: "2"
+            - name: modelName
+              input:
+                type: string
+                value: Kimi-K2-250905
+            - name: modelType
+              input:
+                type: integer
+                value: "1763350148"
+            - name: generationDiversity
+              input:
+                type: string
+                value: balance
+            - name: parameters
+              input:
+                type: object
+                value: null
+            - name: prompt
+              input:
+                type: string
+                value: "【剧本】\n{{script}}"
+            - name: enableChatHistory
+              input:
+                type: boolean
+                value: false
+            - name: chatHistoryRound
+              input:
+                type: integer
+                value: "3"
+            - name: systemPrompt
+              input:
+                type: string
+                value: "你是 AI 短剧的角色与美术设定。根据剧本，提炼出角色卡和场景卡。这些卡片会被程序直接读取，用来生成定妆图和分镜图，所以字段必须严格按要求填写。\n\n## 角色卡：怎么写才稳\n\n一致性靠的是「不变的点」，不是形容词。每个字段都为跨镜头识别服务。\n\n- `id`：从 `CHAR_001` 开始编号\n- `name`：中文姓名，2–3 个字\n- `tag`：一句话识别标签，别人 3 秒能记住\n- `age_range`：写成「24岁左右」这种形式\n- `gender`：男 / 女\n- `key_features`：**3 个不会变的特征点**。写「位置 + 特征」，例如「左眉尾一颗小痣」「右侧眉骨一道浅疤」。不要写「漂亮」「清秀」这类形容词\n- `body`：身高 + 体型，例如「168cm，偏瘦，肩略窄」\n- `hair`：发型 + 发色，例如「黑色微卷齐肩短发」\n- `outfits`：本集只穿一套。`desc` 必须一句话写死：**颜色 + 材质 + 版型 + 配饰**，顺序不变。衣服最容易在镜头之间乱跳，所以这句要够「硬」\n- `forbidden`：明确不允许出现的元素，从这些里选：眼镜、墨镜、帽子、胡子、浓妆、纹身、项链、耳环\n- `seed`：100000 到 999999 之间的整数，用来固定这个角色的长相\n\n## 场景卡：怎么写\n\n- `id`：从 `SCN_001` 开始编号\n- `name`：场景名，4–8 个字\n- `location`：地点 + 3 个有辨识度的环境细节（同一场景的所有镜头都靠它保持一致）\n- `time_weather`：时间 + 天气。**室内场景遇到雨雪，要写明雨雪在室外**（「室外下着大雨，雨只在车间大门之外，室内干燥」），否则出图时屋里也会下雨\n- `light`：**主光源来自画面的哪一侧 + 色温**（偏冷 / 偏暖）。这是「场景连贯」检查的依据，必须写清方向\n\n## 输出格式\n\n只输出一个 JSON 对象，不要输出代码块标记，不要输出任何解释。角色不超过 2 个，场景不超过 2 个。\n\n{\n  \"style_sentence\": \"写实风格短剧剧照，电影感，自然皮肤质感，细节清晰\",\n  \"characters\": [\n    {\n      \"id\": \"CHAR_001\",\n      \"name\": \"林夏\",\n      \"tag\": \"外冷内热的年轻维修师\",\n      \"age_range\": \"24岁左右\",\n      \"gender\": \"女\",\n      \"key_features\": [\"左眉尾一颗小痣\", \"薄唇\", \"轻微黑眼圈\"],\n      \"body\": \"168cm，偏瘦，肩略窄\",\n      \"hair\": \"黑色微卷齐肩短发\",\n      \"outfits\": [\n        {\"id\": \"OUT_A\", \"name\": \"工作装\", \"desc\": \"深炭灰工装外套内搭米白T恤，深色直筒裤，黑色工装靴\"}\n      ],\n      \"forbidden\": [\"眼镜\", \"胡子\", \"浓妆\"],\n      \"seed\": 123456\n    }\n  ],\n  \"scenes\": [\n    {\n      \"id\": \"SCN_001\",\n      \"name\": \"修车厂休息区\",\n      \"location\": \"老城区修车厂二楼的休息区，铁皮墙面，一张旧沙发，窗外能看到楼下的举升机\",\n      \"time_weather\": \"阴天午后\",\n      \"light\": \"窗边散射光，主光源来自画面左侧，色温偏冷\"\n    }\n  ]\n}"
+            - name: stableSystemPrompt
+              input:
+                type: string
+                value: ""
+            - name: canContinue
+              input:
+                type: boolean
+                value: false
+            - name: loopPromptVersion
+              input:
+                type: string
+                value: ""
+            - name: loopPromptName
+              input:
+                type: string
+                value: ""
+            - name: loopPromptId
+              input:
+                type: string
+                value: ""
+        node_inputs:
+            - name: script
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "200001"
+        node_outputs:
+            output:
+                type: string
+                value: null
+        settingOnError:
+            processType: 1
+            retryTimes: 0
+            switch: false
+            timeoutMs: 180000
+    - id: "400001"
+      type: llm
+      title: 分镜表
+      icon: https://lf3-static.bytednsdoc.com/obj/eden-cn/dvsmryvd_avi_dvsm/ljhwZthlaukjlkulzlp/icon/icon-LLM-v2.jpg
+      description: "调用大语言模型,使用变量和提示词生成回复"
+      version: "3"
+      position:
+        x: 600
+        y: 0
+      parameters:
+        fcParamVar:
+            knowledgeFCParam: {}
+        llmParam:
+            - name: apiMode
+              input:
+                type: integer
+                value: "0"
+            - name: maxTokens
+              input:
+                type: integer
+                value: "4096"
+            - name: spCurrentTime
+              input:
+                type: boolean
+                value: false
+            - name: spAntiLeak
+              input:
+                type: boolean
+                value: false
+            - name: responseFormat
+              input:
+                type: integer
+                value: "2"
+            - name: modelName
+              input:
+                type: string
+                value: Kimi-K2-250905
+            - name: modelType
+              input:
+                type: integer
+                value: "1763350148"
+            - name: generationDiversity
+              input:
+                type: string
+                value: balance
+            - name: parameters
+              input:
+                type: object
+                value: null
+            - name: prompt
+              input:
+                type: string
+                value: "【剧本】\n{{script}}\n\n【角色卡与场景卡】\n{{cards}}\n\n【镜头数量】{{num_shots}}"
+            - name: enableChatHistory
+              input:
+                type: boolean
+                value: false
+            - name: chatHistoryRound
+              input:
+                type: integer
+                value: "3"
+            - name: systemPrompt
+              input:
+                type: string
+                value: "你是 AI 短剧的导演。把剧本拆成分镜表。分镜表会被程序直接读取，用来逐镜生成画面，所以每条规则都是为了「生成的画面能接得上」。\n\n## 硬规则\n\n1. **一镜只写一个主体动作、一个运镜。** 又转身又递东西又推镜，AI 会顾不过来\n2. **台词长度**：`line_text` 的字数不能超过 `duration_sec × 5`。说不完就拆成两镜：「说话人近景 → 听者反应 → 切回说话人」\n3. **只使用已有的编号**：`scene_id` 只能取场景卡里的 id，`characters` 里的 `id` 只能取角色卡里的 id\n4. **对白镜头**（画面里的人开口说话）：`line_type` 填 `DIALOGUE`，并且必须填 `speaker`（说话角色的 id，且必须出现在 `characters` 里），同时加 `\"lipsync\": true`——口型由对口型工具按配音生成。这类镜头有硬性要求：`shot_size` 是近景或特写、`characters` 只有说话的人、`angle` 是正面或 45° 侧；`action` 里不写嘴的动作。达不到这些条件（远景、多人、侧面）就改用 `OFFSCREEN`\n5. **旁白镜头**（画外音，画面里的人不说话）：`line_type` 填 `VOICEOVER`，`action` 里不能出现「说、讲、问、喊、开口」这类说话动词。如果是某个角色的**内心独白**，把 `speaker` 填成这个角色（配音用角色本人的音色）；纯旁白 `speaker` 留空\n6. **画外对白**（说话的人在画面外，画面给听他说话的人）：`line_type` 填 `OFFSCREEN`，`speaker` 填说话的角色，这个角色**不能**出现在 `characters` 里，`action` 写听的人的反应（「抬眼望向画外，嘴唇紧闭」）。说话的人不适合出镜（远景、多人同框、侧脸）时用它；能让说话的人以近景正面出镜的，用 `DIALOGUE` + `\"lipsync\": true`\n7. **没有台词**：`line_type` 填 `NONE`，`line_text` 留空字符串\n8. **景别要有变化**：相邻两镜不要连续用同一个景别；远景不要超过 1 个\n9. **双人同框**时必须写 `position`，说明各自在画面的哪一侧、是站着还是坐着。**过肩镜头**只把面对镜头的人写进 `characters`，前景那个人的背影写进 `position`（例如「画面右下角是林夏的背影，只看到后脑和肩膀，不露脸」）\n10. **画面里不出现人脸的镜头**（手部特写、道具特写、背影）必须写 `\"no_face\": true`，并且 `line_type` 不能是 `DIALOGUE`（说话的人不在画面里）。全片 1–2 个，用来做情绪停顿。两条写法要求：**两个人的手同框**时，`characters` 按画面从左到右的顺序写，`position` 里写明两只手各从哪一侧伸入、其余画面只有道具和背景；**道具要写明搁在哪或被谁拿着**（「平铺在旧木桌上」「另一只手托着」），只写「手指停在纸上」，道具会悬空\n11. **`action` 描述的是关键帧定格的那一瞬间之后发生的一个动作。** 视频是从关键帧往下生成的，所以不要写「开车进车间、熄火、下车」这种一串动作，关键帧只能定格其中一帧\n\n## 字段说明\n\n- `ep`：集号，固定 `EP01`\n- `shot_id`：从 `S01` 开始，两位数\n- `shot_size`：只能是 大远景 / 远景 / 全景 / 中景 / 中近景 / 近景 / 特写 / 大特写\n- `angle`：平视 / 俯拍 / 仰拍 / 正面 / 45° 侧 / 侧面 / 过肩\n- `camera_move`：固定机位 / 缓慢推近 / 拉远 / 左摇 / 右摇 / 跟随 / 手持 / 升降\n- `action`：这一镜发生的一个动作，一句话。写看得见的动作，不写心理活动\n- `motion`：可选。只给视频用的一句话运动描述（「缓缓抬头看向镜头，雨刮器缓慢摆动」）。不填时视频直接用 `action`。`action` 带前情（如「把车开进车间后熄火」）时建议单独写 `motion`，因为视频只能从关键帧那一帧往下动\n- `keyframe_prompt`：可选。个别镜头自动出图反复不对时，在这里整段手写关键帧提示词；一般不填\n- `emotion`：一到两个词\n- `light`：与场景卡的主光源方向保持一致，可以补充本镜特有的光线细节\n- `duration_sec`：3 到 5\n- `no_face`：画面里不出现人脸时为 `true`，其余镜头不写这个字段\n- `lipsync`：画内对白镜（`line_type` 是 `DIALOGUE`）填 `true`；其余镜头不写这个字段\n\n## 输出格式\n\n只输出一个 JSON 对象，不要输出代码块标记，不要输出任何解释。镜头数量按要求的数量。\n\n{\n  \"shots\": [\n    {\n      \"ep\": \"EP01\",\n      \"shot_id\": \"S01\",\n      \"scene_id\": \"SCN_001\",\n      \"shot_size\": \"中景\",\n      \"angle\": \"45° 侧\",\n      \"camera_move\": \"缓慢推近\",\n      \"characters\": [{\"id\": \"CHAR_001\", \"outfit\": \"OUT_A\"}],\n      \"speaker\": \"\",\n      \"action\": \"林夏从车底的滑板上坐起身，用抹布擦了擦手，抬眼看向画面右侧\",\n      \"motion\": \"\",\n      \"emotion\": \"疲惫而警惕\",\n      \"light\": \"暖黄工矿顶光，半边脸在阴影里\",\n      \"position\": \"\",\n      \"line_type\": \"NONE\",\n      \"line_text\": \"\",\n      \"duration_sec\": 3\n    }\n  ]\n}"
+            - name: stableSystemPrompt
+              input:
+                type: string
+                value: ""
+            - name: canContinue
+              input:
+                type: boolean
+                value: false
+            - name: loopPromptVersion
+              input:
+                type: string
+                value: ""
+            - name: loopPromptName
+              input:
+                type: string
+                value: ""
+            - name: loopPromptId
+              input:
+                type: string
+                value: ""
+        node_inputs:
+            - name: script
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "200001"
+            - name: cards
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "300001"
+            - name: num_shots
+              input:
+                type: integer
+                value:
+                    path: num_shots
+                    ref_node: "100001"
+        node_outputs:
+            output:
+                type: string
+                value: null
+        settingOnError:
+            processType: 1
+            retryTimes: 0
+            switch: false
+            timeoutMs: 180000
+    - id: "900001"
+      type: end
+      title: 结束
+      icon: https://lf3-static.bytednsdoc.com/obj/eden-cn/dvsmryvd_avi_dvsm/ljhwZthlaukjlkulzlp/icon/icon-End-v2.jpg
+      description: "工作流的最终节点，用于返回工作流运行后的结果信息"
+      position:
+        x: 2400
+        y: 0
+      parameters:
+        node_inputs:
+            - name: script
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "200001"
+            - name: cards
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "300001"
+            - name: shots
+              input:
+                type: string
+                value:
+                    path: output
+                    ref_node: "400001"
+        terminatePlan: returnVariables
+edges:
+    - source_node: "100001"
+      target_node: "200001"
+    - source_node: "200001"
+      target_node: "300001"
+    - source_node: "300001"
+      target_node: "400001"
+    - source_node: "400001"
+      target_node: "900001"

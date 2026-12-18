@@ -1,0 +1,24 @@
+# 运行环境与缓存
+.venv/
+__pycache__/
+*.pyc
+
+# 含 api_key 的本地配置（示例见 bridge/config.example.json）
+bridge/config.json
+
+# 模型文件（见 docs/03 的下载清单）
+models/qa/*.onnx
+models/audio/
+
+# 生成物
+output/
+assets/characters/*/*
+!assets/characters/*/*/card.json
+!assets/characters/*/*/params.json
+assets/scenes/*/*
+!assets/scenes/*/*/card.json
+assets/shots/
+
+# 参考资料（第三方逆向仓库副本、真实导出样例）
+_reference/
+coze/_reference/examples/*.zip

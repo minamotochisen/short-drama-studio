@@ -1,0 +1,1069 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "短剧素材工厂 · 桥接服务",
+    "description": "扣子（Coze）与本机 ComfyUI 之间的桥接。提交生成任务后返回 task_id，再用 get_task 长轮询取结果。所有接口需要请求头 X-API-Key。长任务（角色资产包需要几分钟）建议把插件节点超时调到 10 分钟，并传 wait=400 左右，一次调用直接拿到结果。 出片（配音 → 视频 → 对口型 → 超分 → 成片）要一个多小时：用 make_film 提交（立刻返回），之后用 get_film 查进度和成片地址。 分镜表用 get_storyboard 读、save_storyboard 存：出图和出片读的是同一份分镜表。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://your-tunnel-domain.example.com"
+    }
+  ],
+  "paths": {
+    "/drama/v1/storyboard": {
+      "get": {
+        "operationId": "get_storyboard",
+        "summary": "读取一集的分镜表和资产现状",
+        "description": "只读。返回这一集的分镜表 shots、每一镜现有关键帧和视频的地址 state、角色卡与场景卡的简表（ready 里是已经生成的图）。出图、返工要把 shots 里的某一镜原样传进去，所以动手之前先调它。",
+        "parameters": [
+          {
+            "name": "ep",
+            "in": "query",
+            "required": false,
+            "description": "集号，默认 EP01",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "分镜表和资产现状",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ep": {
+                      "type": "string",
+                      "description": "集号"
+                    },
+                    "shots": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Shot"
+                      },
+                      "description": "分镜表"
+                    },
+                    "state": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shot_id": {
+                            "type": "string",
+                            "description": "镜号"
+                          },
+                          "keyframe": {
+                            "type": "string",
+                            "description": "最新一版关键帧的地址，没有就是空串"
+                          },
+                          "video": {
+                            "type": "string",
+                            "description": "视频片段的地址，没有就是空串"
+                          },
+                          "lipsync_done": {
+                            "type": "boolean",
+                            "description": "对口型做过了没有"
+                          }
+                        }
+                      },
+                      "description": "每一镜现有的关键帧和视频地址"
+                    },
+                    "characters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "编号"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "名字"
+                          },
+                          "ready": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "已经生成的图"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "主图的地址"
+                          }
+                        }
+                      },
+                      "description": "角色卡简表（ready：main / portrait / face / turn）"
+                    },
+                    "scenes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "编号"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "名字"
+                          },
+                          "ready": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "已经生成的图"
+                          },
+                          "image": {
+                            "type": "string",
+                            "description": "主图的地址"
+                          }
+                        }
+                      },
+                      "description": "场景卡简表（ready：plate）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "save_storyboard",
+        "summary": "保存一集的分镜表",
+        "description": "把分镜表（每一镜一个对象）存成这一集的分镜表文件，出图、配音、出片都从这里读。存之前逐镜检查（景别、台词长度、对口型的条件、参考图找不找得到），发现的问题在返回的 shots[].warnings 里，不拦着存。旧的分镜表自动留底。出片进行中不能改。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "shots"
+                ],
+                "properties": {
+                  "ep": {
+                    "type": "string",
+                    "description": "集号，可选，默认 EP01"
+                  },
+                  "shots": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Shot"
+                    },
+                    "description": "分镜表"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "存好了，带着逐镜的检查结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ep": {
+                      "type": "string",
+                      "description": "集号"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "一共几镜"
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "存在本机的哪个文件"
+                    },
+                    "shots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shot_id": {
+                            "type": "string",
+                            "description": "镜号"
+                          },
+                          "refs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "这一镜会挂的参考图，如 char:CHAR_001:face、scene:SCN_002"
+                          },
+                          "warnings": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "这一镜检查出来的问题（角色卡还没生成、台词太长……）"
+                          }
+                        }
+                      },
+                      "description": "逐镜的检查结果"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/scenes": {
+      "post": {
+        "operationId": "create_scene",
+        "summary": "生成场景空镜",
+        "description": "根据场景卡生成一张没有人物的背景图，用作分镜的参考图。场景卡需包含 id、name、location、time_weather、light。返回 task_id；传 wait（秒，≤560）可在一次调用内等待完成。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scene"
+                ],
+                "properties": {
+                  "scene": {
+                    "type": "object",
+                    "description": "场景卡",
+                    "required": [
+                      "id",
+                      "name",
+                      "location"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "场景编号，如 SCN_001"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "场景名，如 修车厂休息区"
+                      },
+                      "location": {
+                        "type": "string",
+                        "description": "地点与环境描述"
+                      },
+                      "time_weather": {
+                        "type": "string",
+                        "description": "时间与天气"
+                      },
+                      "light": {
+                        "type": "string",
+                        "description": "主光源方向与色温"
+                      }
+                    }
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子，可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已受理，稍后用 get_task 查询",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/characters": {
+      "post": {
+        "operationId": "create_character",
+        "summary": "生成角色资产包（定妆卡）",
+        "description": "根据角色卡生成：定妆主图、正脸锚点、全身三视图、表情库。角色卡需包含 id、name、age_range、gender、key_features、body、hair、outfits、forbidden。返回 task_id；传 wait（秒，≤560）可在一次调用内等待完成。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "character"
+                ],
+                "properties": {
+                  "character": {
+                    "type": "object",
+                    "description": "角色卡",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "角色编号，如 CHAR_001"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "角色名"
+                      },
+                      "tag": {
+                        "type": "string",
+                        "description": "一句话识别标签"
+                      },
+                      "age_range": {
+                        "type": "string",
+                        "description": "年龄段，如 24岁左右"
+                      },
+                      "gender": {
+                        "type": "string",
+                        "description": "性别"
+                      },
+                      "key_features": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "3–5 个不变的特征点，如 左眉尾一颗小痣"
+                      },
+                      "body": {
+                        "type": "string",
+                        "description": "身高体型"
+                      },
+                      "hair": {
+                        "type": "string",
+                        "description": "默认发型"
+                      },
+                      "outfits": {
+                        "type": "array",
+                        "description": "套装列表",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "套装编号，如 OUT_A"
+                            },
+                            "desc": {
+                              "type": "string",
+                              "description": "颜色+材质+版型+配饰的一句话描述"
+                            }
+                          }
+                        }
+                      },
+                      "forbidden": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "禁区，如 眼镜、胡子"
+                      }
+                    }
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子，可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已受理，稍后用 get_task 查询",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/shots": {
+      "post": {
+        "operationId": "create_shot",
+        "summary": "生成分镜关键帧",
+        "description": "按分镜表的一镜生成关键帧。桥接服务自动挑选参考图（近景用正脸锚点、中远景用三视图、场景空镜）并编译提示词。返回 task_id；传 wait（秒，≤560）可在一次调用内等待完成。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "shot"
+                ],
+                "properties": {
+                  "shot": {
+                    "$ref": "#/components/schemas/Shot"
+                  },
+                  "ep": {
+                    "type": "string",
+                    "description": "集号，可选，默认 EP01"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子，可选"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "手动覆盖提示词，可选"
+                  },
+                  "enhance": {
+                    "type": "boolean",
+                    "description": "出完关键帧接着做 SeedVR2 超分，返回放大后的那一张（多花约 20 秒），可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已受理，稍后用 get_task 查询",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/shots/plan": {
+      "post": {
+        "operationId": "plan_shot",
+        "summary": "只编译提示词，不生成",
+        "description": "返回这一镜将使用的参考图排位和编译后的提示词，用来检查和调试。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shot": {
+                    "$ref": "#/components/schemas/Shot"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "编译结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "shot_id": {
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "description": "关键帧提示词"
+                    },
+                    "video_prompt": {
+                      "type": "string",
+                      "description": "视频提示词"
+                    },
+                    "refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "参考图排位"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/videos": {
+      "post": {
+        "operationId": "create_video",
+        "summary": "由关键帧生成视频片段",
+        "description": "用本地 Wan 2.2 做「图生视频」草稿。image 可以是公网图片 URL、本机路径或 ComfyUI 已有的文件名。返回 task_id。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "description": "关键帧图片：URL / 本机路径 / ComfyUI 文件名"
+                  },
+                  "shot": {
+                    "type": "object",
+                    "description": "分镜（用于取镜号和视频提示词），可选"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "手动指定视频提示词，可选"
+                  },
+                  "ep": {
+                    "type": "string",
+                    "description": "集号，可选"
+                  },
+                  "length": {
+                    "type": "integer",
+                    "description": "帧数，需 4n+1，默认 81（约 5 秒）"
+                  },
+                  "fps": {
+                    "type": "integer",
+                    "description": "帧率，默认 16"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子，可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已受理，稍后用 get_task 查询",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/edits": {
+      "post": {
+        "operationId": "edit_keyframe",
+        "summary": "局部返工一张关键帧（只改指令提到的内容）",
+        "description": "拿一张现成的图和一句修改指令，让编辑模型只改要改的地方（去掉室内的雨丝、擦掉多出来的道具、把地面弄干），构图、人物、光线由原图兜底。传 shot（分镜表里的一镜）时默认改这一镜最新的关键帧，结果另存为新版本并重做人脸质检；也可以用 image 指定原图。返回 task_id；一张图约 30 秒，传 wait（秒，≤560）可一次调用拿到结果。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "prompt"
+                ],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "修改指令，如：去掉画面里室内的雨丝，雨只保留在门外"
+                  },
+                  "shot": {
+                    "type": "object",
+                    "description": "分镜表里的一镜，结构同 create_shot。给了就按镜号另存新版本并做人脸质检，可选"
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "要改的图片：URL / 本机路径 / 文件名。不给 shot 时必填；和 shot 一起用表示拿这一镜的指定版本当原图"
+                  },
+                  "ep": {
+                    "type": "string",
+                    "description": "集号，可选"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子，可选"
+                  },
+                  "enhance": {
+                    "type": "boolean",
+                    "description": "改完接着做 SeedVR2 超分，可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已受理，稍后用 get_task 查询",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/film": {
+      "post": {
+        "operationId": "make_film",
+        "summary": "一键出片（配音 → 视频 → 对口型 → 超分 → 成片）",
+        "description": "把这一集从头到尾做完：补缺的关键帧 → 关键帧超分 → 配音 → 补缺的视频片段 → 对口型（分镜表里标了 lipsync: true 的对白镜头）→ 视频超分 → 压字幕、AI 标识和成片。每一步已经有结果就跳过，所以中途失败、或者服务重启之后，再提交一次会接着做。一集 10 镜从零开始约 95 分钟（各步都现成、只做合成时约 6 分钟），所以不要传 wait：提交后立刻返回 task_id，之后用 get_film 查。出片期间本服务不接出图、出视频的任务（返回 409）。前提：本机的 ComfyUI 在运行；要对口型，实验环境（8189）也要开着，否则任务会停在对口型那一步并说明原因，开了再提交一次即可。",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ep": {
+                    "type": "string",
+                    "description": "集号，可选，默认 EP01"
+                  },
+                  "shots": {
+                    "type": "string",
+                    "description": "只做这些镜头，逗号分隔（如 S03,S03A），可选。没给全时成片另存为预览，不覆盖整集的成片"
+                  },
+                  "sr": {
+                    "type": "boolean",
+                    "description": "关键帧和视频做 SeedVR2 超分，可选，默认 true（填 false 是不放大的快速版，约 55 分钟）"
+                  },
+                  "lipsync": {
+                    "type": "boolean",
+                    "description": "对白镜头做对口型，可选，默认 true。实验环境没开时填 false"
+                  },
+                  "bgm": {
+                    "type": "string",
+                    "description": "背景音乐或环境音文件的本机路径，可选。不给就沿用上一次出片用的（记在 output/<ep>/make_episode.json 里）"
+                  },
+                  "bgm_gain": {
+                    "type": "number",
+                    "description": "背景音增益，可选，默认 0.25（程序合成的环境音用 0.35）"
+                  },
+                  "no_bgm": {
+                    "type": "boolean",
+                    "description": "这次不铺背景音，也不沿用上一次的，可选"
+                  },
+                  "wait": {
+                    "type": "number",
+                    "description": "最多等待多少秒，可选，≤560；出片要一个多小时，一般不传"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "已经有出片任务在跑",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "get_film",
+        "summary": "查出片进度和成片地址（成片好了吗）",
+        "description": "返回这一集最近一次出片任务的状态，不用记 task_id。finished 为 true 且 status 为 done 时，video_url 就是成片地址，result_json 里有每一镜的起止时间、各步骤用了多久和要人工看一眼的提醒（warnings）。传 wait（秒，≤560）会挂起请求直到任务结束或超时。",
+        "parameters": [
+          {
+            "name": "ep",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "EP01"
+            },
+            "description": "集号"
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "default": 0,
+              "maximum": 560
+            },
+            "description": "最多等待多少秒"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "这一集还没有提交过出片任务",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "msg": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drama/v1/tasks/{task_id}": {
+      "get": {
+        "operationId": "get_task",
+        "summary": "查询任务（长轮询）",
+        "description": "查询任务状态。传 wait（秒，≤560）会挂起请求直到任务结束或超时，用于等待出图 / 出视频。finished 为 true 时读取 image_url、video_url、result_json。 出片任务建议用 get_film 查，不用记 task_id。",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "提交任务时返回的 task_id"
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "default": 90,
+              "maximum": 560
+            },
+            "description": "最多等待多少秒"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "任务不存在"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Task": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "任务 ID"
+          },
+          "kind": {
+            "type": "string",
+            "description": "scene / character / shot / video / edit / film"
+          },
+          "status": {
+            "type": "string",
+            "description": "queued / running / done / error"
+          },
+          "finished": {
+            "type": "boolean",
+            "description": "是否已结束"
+          },
+          "elapsed_sec": {
+            "type": "number",
+            "description": "执行耗时（秒）"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "图片结果地址，未完成时为空"
+          },
+          "video_url": {
+            "type": "string",
+            "description": "视频结果地址（create_video 是片段，make_film 是成片），未完成时为空"
+          },
+          "qa_status": {
+            "type": "string",
+            "description": "人脸质检结果：pass 通过 / fail 不够像，建议重做这一镜 / skip 无法判断（远景、背影或没有角色）"
+          },
+          "qa_score": {
+            "type": "number",
+            "description": "出图里的脸与角色定妆照的相似度（0–1），越高越像；无法判断时为 -1"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "这一镜实际使用的提示词"
+          },
+          "warnings": {
+            "type": "string",
+            "description": "分镜表的问题提示，例如台词过长；没有则为空"
+          },
+          "result_json": {
+            "type": "string",
+            "description": "完整结果的 JSON 字符串（含提示词、参考图、警告；出片任务含每镜的起止时间、各步骤用时、日志路径）"
+          },
+          "error": {
+            "type": "string",
+            "description": "错误原因，成功时为空"
+          },
+          "steps": {
+            "type": "string",
+            "description": "执行步骤日志（出片任务只留最后 60 行，完整的在 result_json 里的 log 路径）"
+          },
+          "duration": {
+            "type": "number",
+            "description": "视频时长（秒）"
+          }
+        }
+      },
+      "Shot": {
+        "type": "object",
+        "description": "分镜表里的一镜",
+        "required": [
+          "shot_id",
+          "shot_size",
+          "action"
+        ],
+        "properties": {
+          "ep": {
+            "type": "string",
+            "description": "集号，如 EP01"
+          },
+          "shot_id": {
+            "type": "string",
+            "description": "镜号，如 S03"
+          },
+          "scene_id": {
+            "type": "string",
+            "description": "场景编号"
+          },
+          "shot_size": {
+            "type": "string",
+            "description": "景别：大远景/远景/全景/中景/中近景/近景/特写/大特写"
+          },
+          "angle": {
+            "type": "string",
+            "description": "机位"
+          },
+          "camera_move": {
+            "type": "string",
+            "description": "运镜"
+          },
+          "characters": {
+            "type": "array",
+            "description": "出镜角色",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "角色编号"
+                },
+                "outfit": {
+                  "type": "string",
+                  "description": "套装编号"
+                }
+              }
+            }
+          },
+          "speaker": {
+            "type": "string",
+            "description": "对白镜里说话的角色编号"
+          },
+          "no_face": {
+            "type": "boolean",
+            "description": "画面里不出现人脸的镜头（手部/道具/背影特写）填 true：参考图只锁服装，检出人脸判不合格"
+          },
+          "lipsync": {
+            "type": "boolean",
+            "description": "画内对白镜要做对口型的填 true：这一镜要求近景或特写、只有一个出镜角色、line_type 是 DIALOGUE；提示词会写成「嘴唇闭合」，口型之后由 LatentSync 按配音生成（本机 make_episode --sr 会跑）"
+          },
+          "action": {
+            "type": "string",
+            "description": "本镜动作，只写一个"
+          },
+          "emotion": {
+            "type": "string",
+            "description": "情绪"
+          },
+          "light": {
+            "type": "string",
+            "description": "光线"
+          },
+          "position": {
+            "type": "string",
+            "description": "构图与人物位置，可选"
+          },
+          "line_type": {
+            "type": "string",
+            "description": "DIALOGUE / OFFSCREEN / VOICEOVER / NONE（画面内对白 / 画外对白 / 旁白或内心独白 / 无台词）"
+          },
+          "line_text": {
+            "type": "string",
+            "description": "台词"
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "时长秒数 3–5"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "在桥接服务 config.json 的 api_key 里设置的值"
+      }
+    }
+  },
+  "security": [
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
